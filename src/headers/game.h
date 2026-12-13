@@ -1,0 +1,18 @@
+#ifndef GAME_H
+#define GAME_H
+
+#include <raylib.h>
+#include <rlgl.h>
+
+struct Player;
+
+enum GameState
+{
+    MENU,
+    INGAME,
+    LOSE
+};
+
+void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model);
+
+#endif
