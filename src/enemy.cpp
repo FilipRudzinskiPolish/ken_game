@@ -29,44 +29,44 @@ void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
             {
                 if(animation_tick > 20.0f)
                 {
-                    rlEnableBackfaceCulling();
+    
                     DrawBillboardPro(draw_camera, textures[1], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
-                    rlDisableBackfaceCulling();
+    
                 }
                 if(animation_tick <= 20.0f)
                 {
-                    rlEnableBackfaceCulling();
+    
                     DrawBillboardPro(draw_camera, textures[1], {texture_size.x, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
-                    rlDisableBackfaceCulling();
+    
                 }
             }
             if(moving)
             {
                 if(animation_tick > 20.0f)
                 {
-                    rlEnableBackfaceCulling();
+    
                     DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 2, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
-                    rlDisableBackfaceCulling();
+    
                 }
                 if(animation_tick <= 20.0f)
                 {
-                    rlEnableBackfaceCulling();
+    
                     DrawBillboardPro(draw_camera, textures[1], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
-                    rlDisableBackfaceCulling();
+    
                 }
             }
         }
         if(state == GET_FORWARD)
         {
-            rlEnableBackfaceCulling();
             DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 3, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
-            rlDisableBackfaceCulling();
         }
         if(state == ATTACK)
         {
-            rlEnableBackfaceCulling();
             DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 4, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
-            rlDisableBackfaceCulling();
+        }
+        if(state == DEAD)
+        {
+            DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 5, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
         }
     }
 
@@ -108,11 +108,28 @@ void Enemy::Move(float dt, Player player)
         }
     }
 
-    const float friction = 0.6f;
+    float friction;
+    if(state != DEAD)
+    {
+        friction = 0.6f;
+    }
+    else
+    {
+        friction = 0.95f;
+    }
     velocity.x *= pow(friction, dt * 60);
+    if(position.y > 0.0f or state == DEAD)
+    {
+        velocity.y -= 100 * dt;
+    }
     velocity.z *= pow(friction, dt * 60);
 
     position.x += velocity.x * speed * dt;
+    position.y += velocity.y * dt;
+    if(position.y < 0.0f and state != DEAD)
+    {
+        position.y = 0.0f;
+    }
     position.z += velocity.z * speed * dt;
 }
 
@@ -184,10 +201,26 @@ void Enemy::Init(EnemyType type)
     }
 }
 
-void Enemy::Passive()
+void Enemy::Passive(float dt, Player player)
 {
     if(hp <= 0)
     {
-        active = false;
+        if(state != DEAD)
+        {
+            Vector3 difference = Vector3Subtract(player.position, position);
+            const float magn = sqrt(pow(difference.x, 2) + pow(difference.z, 2));
+            velocity.x += (difference.x / magn) * -50;
+            velocity.z += (difference.z / magn) * -50;
+
+            velocity.y = 20;
+            state = DEAD;
+        }
+    }
+    if(state == DEAD)
+    {
+        if(position.y <= -5)
+        {
+            active = false;
+        }
     }
 }

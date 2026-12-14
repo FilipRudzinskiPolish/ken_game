@@ -109,9 +109,9 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
 
     if(IsKeyPressed(KEY_LEFT_SHIFT))
     {
-        if(dash_cooldown <= 0.0f)
+        if(dash_cooldown <= 100.0f)
         {
-            dash_cooldown = 100.0f;
+            dash_cooldown += 100.0f;
             speed = 300.0f;
         }
     }
@@ -165,7 +165,7 @@ void Player::Init()
 {
     this->position = {0, 5, 0};
     this->velocity = {0, 0, 0};
-    this->speed = 50.0f;
+    this->speed = 60.0f;
     this->min_speed = speed;
 
     this->mouse_pos = {0, 0};

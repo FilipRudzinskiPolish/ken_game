@@ -16,7 +16,8 @@ enum EnemyState
 {
     IDLE,
     GET_FORWARD,
-    ATTACK
+    ATTACK,
+    DEAD
 };
 
 struct Enemy
@@ -48,7 +49,7 @@ struct Enemy
 
     void Init(EnemyType type);
 
-    void Passive();
+    void Passive(float dt, Player player);
 };
 
 #endif

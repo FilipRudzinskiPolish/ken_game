@@ -8,7 +8,7 @@ Player player;
 
 Enemy enemy_array[256];
 
-void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model)
+void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model, Model wall_model, int wall_shader_info[], Shader wall_shader)
 {
     float dt = GetFrameTime();
 
@@ -50,12 +50,36 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
         rlEnableBackfaceCulling();
 
         DrawModel(floor_model, {0.0f, 0.0f, 0.0f}, 1.0f, WHITE);
+        float floor_size = 200.0f;
+        float wall_height = 80.0f;
+        float thickness = 0.01f;
+
+        //RIGHT WALL
+        float frame = 2.0f;
+        SetShaderValue(wall_shader, wall_shader_info[0], &frame, SHADER_UNIFORM_FLOAT);
+        DrawModelEx(wall_model, {0, wall_height/2, floor_size/2}, {0, 1, 0}, 0, {floor_size, wall_height, thickness}, WHITE);
+        //LEFT WALL
+        frame = 2.0f;
+        float flipX = 1.0f;
+        SetShaderValue(wall_shader, wall_shader_info[2], &flipX, SHADER_ATTRIB_FLOAT);
+        SetShaderValue(wall_shader, wall_shader_info[0], &frame, SHADER_UNIFORM_FLOAT);
+        DrawModelEx(wall_model, {0, wall_height/2, -floor_size/2}, {0, 1, 0}, 0, {floor_size, wall_height, thickness}, WHITE);
+        //BACK WALL
+        frame = 0.0f;
+        flipX = 0.0f;
+        SetShaderValue(wall_shader, wall_shader_info[2], &flipX, SHADER_ATTRIB_FLOAT);
+        SetShaderValue(wall_shader, wall_shader_info[0], &frame, SHADER_UNIFORM_FLOAT);
+        DrawModelEx(wall_model, {-floor_size/2, wall_height/2, 0}, {0, 1, 0}, 90, {floor_size, wall_height, thickness}, WHITE);
+        //FRONT WALL
+        frame = 1.0f;
+        SetShaderValue(wall_shader, wall_shader_info[0], &frame, SHADER_UNIFORM_FLOAT);
+        DrawModelEx(wall_model, {floor_size/2, wall_height/2, 0}, {0, 1, 0}, 90, {floor_size, wall_height, thickness}, WHITE);
 
         for(int i = 0; i < 256; i++)
         {
             if(enemy_array[i].active)
             {
-                enemy_array[i].Passive();
+                enemy_array[i].Passive(dt, player);
                 if(enemy_array[i].active)
                 {
                     enemy_array[i].Move(dt, player);

@@ -13,6 +13,6 @@ enum GameState
     LOSE
 };
 
-void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model);
+void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model, Model wall_model, int wall_shader_info[], Shader wall_shader);
 
 #endif

@@ -1,7 +1,7 @@
 #include <raylib.h>
 #include "headers/game.h"
 
-#define TEXTURE_AMOUNT 3
+#define TEXTURE_AMOUNT 4
 
 int main() {
 
@@ -22,12 +22,13 @@ int main() {
 
     Texture2D textures[TEXTURE_AMOUNT] = {LoadTexture("graphics/floor.png"),
                              LoadTexture("graphics/goblin.png"),
-                             LoadTexture("graphics/arm.png")};
+                             LoadTexture("graphics/arm.png"),
+                             LoadTexture("graphics/arena.png")};
     SetTextureWrap(textures[0], TEXTURE_WRAP_REPEAT);
     SetTextureFilter(textures[0], TEXTURE_FILTER_POINT);
 
     //FLORR STUFF
-    Mesh floor_mesh = GenMeshPlane(100.0f, 100.0f, 1, 1);
+    Mesh floor_mesh = GenMeshPlane(200.0f, 200.0f, 1, 1);
     for(int i = 0; i < floor_mesh.vertexCount; i++)
     {
         floor_mesh.texcoords[i * 2] *= 10;
@@ -35,9 +36,28 @@ int main() {
     }
 
     UpdateMeshBuffer(floor_mesh, 1, floor_mesh.texcoords, floor_mesh.vertexCount * 2 * sizeof(float), 0);
-
     Model floor_model = LoadModelFromMesh(floor_mesh);
     SetMaterialTexture(&floor_model.materials[0], MATERIAL_MAP_DIFFUSE, textures[0]);
+    //WALL STUFF
+    Mesh wall_mesh = GenMeshCube(1.0f, 1.0f, 1.0f);
+    for(int i = 0; i < wall_mesh.vertexCount; i++)
+    {
+        wall_mesh.texcoords[i * 2 + 1] = 1.0f - wall_mesh.texcoords[i * 2 + 1];
+    }
+    UpdateMeshBuffer(wall_mesh, 1, wall_mesh.texcoords, wall_mesh.vertexCount * 2 * sizeof(float), 0);
+    Model wall_model = LoadModelFromMesh(wall_mesh);
+    Shader wall_shader = LoadShader(0, "src/shaders/wall.fs");
+
+    wall_model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = textures[3];
+    wall_model.materials[0].shader = wall_shader;
+
+    int wall_shader_info[3];
+    wall_shader_info[0] = GetShaderLocation(wall_shader, "frame");
+    wall_shader_info[1] = GetShaderLocation(wall_shader, "frameCount");
+    wall_shader_info[2] = GetShaderLocation(wall_shader, "flipX");
+    float frameCount = 3.0f;
+    SetShaderValue(wall_shader, wall_shader_info[1], &frameCount, SHADER_UNIFORM_FLOAT);
+    
     //SKYBOX STUFF
     Mesh sky_mesh = GenMeshCube(1.0f, 1.0f, 1.0f);
     Model sky_model = LoadModelFromMesh(sky_mesh);
@@ -62,7 +82,7 @@ int main() {
         BeginTextureMode(canvas);
         ClearBackground(BLACK);
         
-        GameLoop(camera, textures, floor_model, sky_model);
+        GameLoop(camera, textures, floor_model, sky_model, wall_model, wall_shader_info, wall_shader);
 
         EndTextureMode();
         BeginDrawing();
@@ -80,8 +100,10 @@ int main() {
         UnloadTexture(textures[i]);
     }
     UnloadModel(floor_model);
+    UnloadModel(wall_model);
     UnloadModel(sky_model);
     UnloadShader(sky_shader);
+    UnloadShader(wall_shader);
     UnloadTexture(sky_cubemap);
     UnloadRenderTexture(canvas);
     CloseAudioDevice();
