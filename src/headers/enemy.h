@@ -7,9 +7,18 @@
 
 struct Player;
 
+struct Proj;
+
 enum EnemyType
 {
-    MELEE
+    GOB,
+    MUSK,
+    HOG,
+    MEGA,
+    MORTAR,
+    EVO_MUSK,
+    EVO_MEGA,
+    EVO_MORTAR
 };
 
 enum EnemyState
@@ -45,7 +54,7 @@ struct Enemy
 
     void Move(float dt, Player player);
 
-    void Action(float dt, Player &player);
+    void Action(float dt, Player &player, Proj proj_array[]);
 
     void Init(EnemyType type);
 

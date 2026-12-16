@@ -6,6 +6,15 @@
 #include <cmath>
 #include <iostream>
 
+enum Card
+{
+    ICE,
+    FIRE,
+    DART,
+    CURSE,
+    BARB
+};
+
 struct Enemy;
 
 struct Player
@@ -23,6 +32,11 @@ struct Player
     float dash_cooldown;
 
     int hp;
+    Card deck[8];
+    float hand_cooldown[4];
+    float hand_attack_cooldown[4];
+    int hand_uses[4];
+    int equipped_card;
 
     void Move(Camera3D &camera, float dt);
 

@@ -1,27 +1,36 @@
 #include "headers/enemy.h"
 #include "headers/player.h"
 #include "headers/melee_attack.h"
+#include "headers/load_object.h"
+#include "headers/proj.h"
 
 void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
 {
-    Camera3D draw_camera = {camera.position, position, camera.up, camera.fovy, camera.projection};
-    if(type == MELEE)
+    if(state == IDLE)
     {
-        Vector2 texture_size = {(float)textures[1].width / 6, (float)textures[1].height};
-        float height = 6.0f;
-        float width = height * (texture_size.x / texture_size.y);
-
-        if(state == IDLE)
+        if(animation_tick > 0.0f)
         {
-            if(animation_tick > 0.0f)
+            animation_tick -= 100 * dt;
+        }
+        if(animation_tick < 0.0f)
+        {
+            if(type == MUSK and moving)
             {
-                animation_tick -= 100 * dt;
+                animation_tick = 80.0f;
             }
-            if(animation_tick < 0.0f)
+            else
             {
                 animation_tick = 40.0f;
             }
         }
+    }
+
+    Camera3D draw_camera = {camera.position, position, camera.up, camera.fovy, camera.projection};
+    if(type == GOB)
+    {
+        Vector2 texture_size = {(float)textures[1].width / 6, (float)textures[1].height};
+        float height = 6.0f;
+        float width = height * (texture_size.x / texture_size.y);
 
         if(state == IDLE)
         {
@@ -70,6 +79,71 @@ void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
         }
     }
 
+    if(type == MUSK)
+    {
+        Vector2 texture_size = {(float)textures[4].width / 7, (float)textures[4].height};
+        float height = 8.0f;
+        float width = height * (texture_size.x / texture_size.y);
+
+        if(state == IDLE)
+        {
+            if(!moving)
+            {
+                if(animation_tick > 20.0f)
+                {
+    
+                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+    
+                }
+                if(animation_tick <= 20.0f)
+                {
+    
+                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+    
+                }
+            }
+            if(moving)
+            {
+                if(animation_tick > 60.0f)
+                {
+    
+                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 2, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+    
+                }
+                else if(animation_tick > 40.0f)
+                {
+    
+                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+    
+                }
+                else if(animation_tick > 20.0f)
+                {
+    
+                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 3, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+    
+                }
+                else
+                {
+    
+                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+    
+                }
+            }
+        }
+        if(state == GET_FORWARD)
+        {
+            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 4, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+        }
+        if(state == ATTACK)
+        {
+            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 5, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+        }
+        if(state == DEAD)
+        {
+            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 6, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+        }
+    }
+
     DrawSphere(position, hitbox_radius, PURPLE);
 }
 
@@ -96,7 +170,14 @@ void Enemy::Move(float dt, Player player)
         {
             if(moving == false)
             {
-                animation_tick = 40.0f;
+                if(type == MUSK)
+                {
+                    animation_tick = 80.0f;
+                }
+                else
+                {
+                    animation_tick = 40.0f;
+                }
                 moving = true;
             }
             velocity.x += (difference.x / magn) * dt * 20 * movement_direct;
@@ -104,7 +185,11 @@ void Enemy::Move(float dt, Player player)
         }
         else
         {
-            moving = false;
+            if(moving)
+            {
+                animation_tick = 40.0f;
+                moving = false;
+            }
         }
     }
 
@@ -133,7 +218,7 @@ void Enemy::Move(float dt, Player player)
     position.z += velocity.z * speed * dt;
 }
 
-void Enemy::Action(float dt, Player &player)
+void Enemy::Action(float dt, Player &player, Proj proj_array[])
 {
     if(attack_cooldown > 0.0f)
     {
@@ -143,7 +228,7 @@ void Enemy::Action(float dt, Player &player)
     Vector3 difference = Vector3Subtract(player.position, position);
     const float distance = sqrt(pow(difference.x, 2) + pow(difference.z, 2));
 
-    if(type == MELEE)
+    if(type == GOB)
     {
         if(state == IDLE and attack_cooldown <= 0.0f and distance <= max_distance)
         {
@@ -177,11 +262,41 @@ void Enemy::Action(float dt, Player &player)
             DrawAttackArea(draw_pos, enemy_forward, 8.0f, 60.0f, RED);
         }
     }
+    else if(type == MUSK)
+    {
+        if(state == IDLE and attack_cooldown <= 0.0f and distance <= max_distance)
+        {
+            state = GET_FORWARD;
+            attack_cooldown = 100.0f;
+        }
+        if(state == GET_FORWARD and attack_cooldown <= 0.0f)
+        {
+            state = ATTACK;
+            attack_cooldown = 40.0f;
+
+            enemy_forward = Vector3Subtract(player.position, position);
+            enemy_forward.y = 0.0f;
+            enemy_forward = Vector3Normalize(enemy_forward);
+
+            Proj* proj = LoadProj(proj_array);
+            if(proj)
+            {
+                Vector3 proj_position = position;
+                proj_position.y = 4.0f;
+                proj->Init(BULLET, proj_position, enemy_forward);
+            }
+        }
+        if(state == ATTACK and attack_cooldown <= 0.0f)
+        {
+            state = IDLE;
+            attack_cooldown = 100.0f;
+        }
+    }
 }
 
 void Enemy::Init(EnemyType type)
 {
-    if(type == MELEE)
+    if(type == GOB)
     {
         this->position = {20, 0, 0};
         this->velocity = {0, 0, 0};
@@ -196,6 +311,24 @@ void Enemy::Init(EnemyType type)
         this->attack_cooldown = 0.0f;
         this->max_distance = 8.0f;
         this->min_distance = 6.0f;
+
+        this->animation_tick = 40.0f;
+    }
+    else if(type == MUSK)
+    {
+        this->position = {20, 0, 0};
+        this->velocity = {0, 0, 0};
+        this->speed = 5.0f;
+        this->moving = false;
+
+        this->type = type;
+        this->hitbox_radius = 2.0f;
+
+        this->hp = 100;
+        this->state = IDLE;
+        this->attack_cooldown = 0.0f;
+        this->max_distance = 20.0f;
+        this->min_distance = 16.0f;
 
         this->animation_tick = 40.0f;
     }

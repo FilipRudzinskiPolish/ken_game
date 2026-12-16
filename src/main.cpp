@@ -1,7 +1,7 @@
 #include <raylib.h>
 #include "headers/game.h"
 
-#define TEXTURE_AMOUNT 4
+#define TEXTURE_AMOUNT 5
 
 int main() {
 
@@ -23,7 +23,8 @@ int main() {
     Texture2D textures[TEXTURE_AMOUNT] = {LoadTexture("graphics/floor.png"),
                              LoadTexture("graphics/goblin.png"),
                              LoadTexture("graphics/arm.png"),
-                             LoadTexture("graphics/arena.png")};
+                             LoadTexture("graphics/arena.png"),
+                             LoadTexture("graphics/musk.png")};
     SetTextureWrap(textures[0], TEXTURE_WRAP_REPEAT);
     SetTextureFilter(textures[0], TEXTURE_FILTER_POINT);
 
@@ -75,6 +76,8 @@ int main() {
     sky_model.materials[0].shader = sky_shader;
     sky_model.materials[0].maps[MATERIAL_MAP_CUBEMAP].texture = sky_cubemap;
 
+    Shader billboard_shader = LoadShader(0, "src/shaders/billboard.fs");
+
     DisableCursor();
 
     while (!WindowShouldClose()) {
@@ -82,7 +85,7 @@ int main() {
         BeginTextureMode(canvas);
         ClearBackground(BLACK);
         
-        GameLoop(camera, textures, floor_model, sky_model, wall_model, wall_shader_info, wall_shader);
+        GameLoop(camera, textures, floor_model, sky_model, wall_model, wall_shader_info, wall_shader, billboard_shader);
 
         EndTextureMode();
         BeginDrawing();
@@ -104,6 +107,7 @@ int main() {
     UnloadModel(sky_model);
     UnloadShader(sky_shader);
     UnloadShader(wall_shader);
+    UnloadShader(billboard_shader);
     UnloadTexture(sky_cubemap);
     UnloadRenderTexture(canvas);
     CloseAudioDevice();

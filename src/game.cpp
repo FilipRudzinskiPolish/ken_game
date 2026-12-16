@@ -2,13 +2,15 @@
 #include "headers/player.h"
 #include "headers/enemy.h"
 #include "headers/load_object.h"
+#include "headers/proj.h"
 
 GameState game_state = MENU;
 Player player;
 
 Enemy enemy_array[256];
+Proj proj_array[256];
 
-void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model, Model wall_model, int wall_shader_info[], Shader wall_shader)
+void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model, Model wall_model, int wall_shader_info[], Shader wall_shader, Shader billboard_shader)
 {
     float dt = GetFrameTime();
 
@@ -25,11 +27,21 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
             {
                 enemy_array[i].active = false;
             }
+            for(int i = 0; i < 256; i++)
+            {
+                proj_array[i].active = false;
+            }
 
             Enemy* enemy = LoadEnemy(enemy_array);
             if(enemy)
             {
-                enemy->Init(MELEE);
+                enemy->Init(GOB);
+            }
+
+            enemy = LoadEnemy(enemy_array);
+            if(enemy)
+            {
+                enemy->Init(MUSK);
             }
 
             game_state = INGAME;
@@ -77,17 +89,29 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
 
         for(int i = 0; i < 256; i++)
         {
+            if(proj_array[i].active)
+            {
+                proj_array[i].Move(dt);
+                proj_array[i].Collision(enemy_array, player);
+                proj_array[i].Draw(camera, textures);
+            }
+        }
+
+        BeginShaderMode(billboard_shader);
+        for(int i = 0; i < 256; i++)
+        {
             if(enemy_array[i].active)
             {
                 enemy_array[i].Passive(dt, player);
                 if(enemy_array[i].active)
                 {
                     enemy_array[i].Move(dt, player);
-                    enemy_array[i].Action(dt, player);
+                    enemy_array[i].Action(dt, player, proj_array);
                     enemy_array[i].Draw(textures, camera, player, dt);
                 }
             }
         }
+        EndShaderMode();
 
         player.ViewAction(camera);
 

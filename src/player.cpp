@@ -84,6 +84,20 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
     {
         dash_cooldown -= 100 * dt;
     }
+    for(int i = 0; i < 4; i++)
+    {
+        if(hand_attack_cooldown[i] > 0.0f)
+        {
+            hand_attack_cooldown[i] -= 100 * dt;
+        }
+    }
+    for(int i = 0; i < 4; i++)
+    {
+        if(hand_cooldown[i] > 0.0f)
+        {
+            hand_cooldown[i] -= 100 * dt;
+        }
+    }
 
     Vector3 player_forward = Vector3Subtract(camera.target, camera.position);
     player_forward.y = 0.0f;
@@ -107,6 +121,37 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
         }
     }
 
+    if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))
+    {
+        if(deck[equipped_card - 1] == ICE or deck[equipped_card - 1] == FIRE)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                if(hand_uses[equipped_card - 1] <= 0)
+                {
+                    Card current_card = deck[equipped_card - 1];
+                    deck[equipped_card - 1] = deck[4];
+                    deck[4] = deck[5];
+                    deck[5] = deck[6];
+                    deck[6] = deck[7];
+                    deck[7] = current_card;
+                    hand_cooldown[equipped_card - 1] = 100.0f;
+
+                    if(deck[equipped_card - 1] == FIRE)
+                    {
+                        this->hand_uses[equipped_card - 1] = 3;
+                    }
+                    if(deck[equipped_card - 1] == ICE)
+                    {
+                        this->hand_uses[equipped_card - 1] = 3;
+                    }
+                }
+            }
+        }
+    }
+
     if(IsKeyPressed(KEY_LEFT_SHIFT))
     {
         if(dash_cooldown <= 100.0f)
@@ -114,6 +159,23 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
             dash_cooldown += 100.0f;
             speed = 300.0f;
         }
+    }
+
+    if(IsKeyPressed(KEY_ONE))
+    {
+        equipped_card = 1;
+    }
+    else if(IsKeyPressed(KEY_TWO))
+    {
+        equipped_card = 2;
+    }
+    else if(IsKeyPressed(KEY_THREE))
+    {
+        equipped_card = 3;
+    }
+    else if(IsKeyPressed(KEY_FOUR))
+    {
+        equipped_card = 4;
     }
 }
 
@@ -159,6 +221,8 @@ void Player::Draw(float dt, Texture2D textures[])
     DrawText(TextFormat("%d", hp), 50, 100, 100, BLACK);
     DrawText(TextFormat("%f", std::round(dash_cooldown)), 50, 200, 100, BLACK);
     DrawText(TextFormat("%f", std::round(speed)), 50, 300, 100, BLACK);
+    DrawText(TextFormat("%d %d %d %d %d %d %d %d", deck[0], deck[1], deck[2], deck[3], deck[4], deck[5], deck[6], deck[7]), 1000, 50, 50, WHITE);
+    DrawText(TextFormat("%f %d %f %d", hand_attack_cooldown[equipped_card - 1], hand_uses[equipped_card - 1], hand_cooldown[equipped_card - 1], equipped_card), 1000, 150, 50, WHITE);
 }
 
 void Player::Init()
@@ -176,4 +240,29 @@ void Player::Init()
     this->dash_cooldown = 0.0f;
 
     this->hp = 100;
+    Card basic_deck[8] = {ICE, ICE, ICE, ICE, FIRE, FIRE, FIRE, FIRE};
+    for(int i = 0; i < 8; i++)
+    {
+        this->deck[i] = basic_deck[i];
+    }
+    for(int i = 0; i < 4; i++)
+    {
+        this->hand_cooldown[i] = 0.0f;
+    }
+    for(int i = 0; i < 4; i++)
+    {
+        this->hand_attack_cooldown[i] = 0.0f;
+    }
+    for(int i = 0; i < 4; i++)
+    {
+        if(deck[i] == FIRE)
+        {
+            this->hand_uses[i] = 3;
+        }
+        if(deck[i] == ICE)
+        {
+            this->hand_uses[i] = 3;
+        }
+    }
+    this->equipped_card = 1;
 }
