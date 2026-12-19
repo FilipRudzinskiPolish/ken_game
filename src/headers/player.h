@@ -5,6 +5,8 @@
 #include <raymath.h>
 #include <cmath>
 #include <iostream>
+#include <algorithm>
+#include <random>
 
 enum Card
 {
@@ -12,14 +14,19 @@ enum Card
     FIRE,
     DART,
     CURSE,
-    BARB
+    BANDIT,
+    EWIZ,
+    LOG,
+    BERSERK
 };
 
 struct Enemy;
+struct Proj;
 
 struct Player
 {
     Vector3 position;
+    float height;
     Vector3 velocity;
     float speed;
     float min_speed;
@@ -38,14 +45,17 @@ struct Player
     int hand_uses[4];
     int equipped_card;
 
+    RenderTexture2D text_texture[4] = {};
+
     void Move(Camera3D &camera, float dt);
 
-    void Action(Enemy enemy_array[], Camera3D camera, Player player, float dt);
+    void Action(Enemy enemy_array[], Camera3D camera, Player player, float dt, Proj proj_array[]);
     void ViewAction(Camera3D camera);
+    void DrawUI(Texture2D textures[]);
 
     void Draw(float dt, Texture2D textures[]);
 
-    void Init();
+    void Init(std::mt19937 rng);
 };
 
 #endif

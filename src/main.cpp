@@ -1,10 +1,15 @@
 #include <raylib.h>
+#include <iostream>
 #include "headers/game.h"
 
-#define TEXTURE_AMOUNT 5
+#define TEXTURE_AMOUNT 7
+
+Vector2 GameMousePos(Vector2 resolution)
+{
+    return (Vector2){GetMousePosition().x - resolution.x / 2, GetMousePosition().y - resolution.y / 2};
+}
 
 int main() {
-
     SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(GetScreenWidth(), GetScreenHeight(), "game");
     SetTargetFPS(60);
@@ -13,6 +18,8 @@ int main() {
     InitAudioDevice();
 
     Camera3D camera = {0};
+    Vector2 resolution;
+    Vector2 mouse_pos;
 
     camera.position = {0.0f, 2.0f, 0.0f};
     camera.target = {0.0f, 2.0f, 1.0f};
@@ -24,7 +31,9 @@ int main() {
                              LoadTexture("graphics/goblin.png"),
                              LoadTexture("graphics/arm.png"),
                              LoadTexture("graphics/arena.png"),
-                             LoadTexture("graphics/musk.png")};
+                             LoadTexture("graphics/musk.png"),
+                             LoadTexture("graphics/cards.png"),
+                             LoadTexture("graphics/proj.png")};
     SetTextureWrap(textures[0], TEXTURE_WRAP_REPEAT);
     SetTextureFilter(textures[0], TEXTURE_FILTER_POINT);
 
@@ -84,15 +93,18 @@ int main() {
 
         BeginTextureMode(canvas);
         ClearBackground(BLACK);
+
+        resolution = (Vector2){(float)GetScreenWidth(), (float)GetScreenHeight()};
+        mouse_pos = GameMousePos(resolution);
         
-        GameLoop(camera, textures, floor_model, sky_model, wall_model, wall_shader_info, wall_shader, billboard_shader);
+        GameLoop(camera, textures, floor_model, sky_model, wall_model, wall_shader_info, wall_shader, billboard_shader, resolution);
 
         EndTextureMode();
         BeginDrawing();
 
         //drawing to screen
         Rectangle source = {0, 0, static_cast<float>(canvas.texture.width), static_cast<float>(-canvas.texture.height)};
-        Rectangle dest = {0, 0, 2560, 1440};
+        Rectangle dest = {0, 0, resolution.x, resolution.y};
         DrawTexturePro(canvas.texture, source, dest, {0, 0}, 0.0f, WHITE);
         //-----
 

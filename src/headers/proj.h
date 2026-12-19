@@ -6,7 +6,13 @@
 
 enum ProjType
 {
-    BULLET
+    _MUSK,
+    _ICE,
+    _FIRE,
+    _DART,
+    _CURSE,
+    _EWIZ,
+    _LOG
 };
 
 struct Enemy;
@@ -24,9 +30,14 @@ struct Proj
     ProjType type;
 
     int dmg;
+    int pierce;
+    bool hit_enemies[256];
     bool active;
 
-    void Draw(Camera3D camera, Texture2D textures[]);
+    float animation_frame;
+    float life;
+
+    void Draw(Camera3D camera, Texture2D textures[], float dt);
 
     void Move(float dt);
 

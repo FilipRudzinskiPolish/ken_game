@@ -10,7 +10,10 @@ Player player;
 Enemy enemy_array[256];
 Proj proj_array[256];
 
-void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model, Model wall_model, int wall_shader_info[], Shader wall_shader, Shader billboard_shader)
+std::random_device rd;
+std::mt19937 rng(rd());
+
+void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model, Model wall_model, int wall_shader_info[], Shader wall_shader, Shader billboard_shader, Vector2 resolution)
 {
     float dt = GetFrameTime();
 
@@ -21,7 +24,7 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
 
         if(IsKeyPressed(KEY_SPACE))
         {
-            player.Init();
+            player.Init(rng);
 
             for(int i = 0; i < 256; i++)
             {
@@ -51,7 +54,7 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
     else if(game_state == INGAME)
     {
         player.Move(camera, dt);
-        player.Action(enemy_array, camera, player, dt);
+        player.Action(enemy_array, camera, player, dt, proj_array);
 
         BeginMode3D(camera);
 
@@ -87,17 +90,17 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
         SetShaderValue(wall_shader, wall_shader_info[0], &frame, SHADER_UNIFORM_FLOAT);
         DrawModelEx(wall_model, {floor_size/2, wall_height/2, 0}, {0, 1, 0}, 90, {floor_size, wall_height, thickness}, WHITE);
 
+        BeginShaderMode(billboard_shader);
         for(int i = 0; i < 256; i++)
         {
             if(proj_array[i].active)
             {
                 proj_array[i].Move(dt);
                 proj_array[i].Collision(enemy_array, player);
-                proj_array[i].Draw(camera, textures);
+                proj_array[i].Draw(camera, textures, dt);
             }
         }
 
-        BeginShaderMode(billboard_shader);
         for(int i = 0; i < 256; i++)
         {
             if(enemy_array[i].active)
@@ -118,6 +121,7 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
         EndMode3D();
 
         player.Draw(dt, textures);
+        player.DrawUI(textures);
 
         DrawText(TextFormat("x: %f z: %f", player.position.x, player.position.z), 50, 50, 50, WHITE);
 

@@ -6,6 +6,27 @@
 
 void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
 {
+    Color tint = {(unsigned char)255, (unsigned char)255, (unsigned char)255, (unsigned char)255};
+    if(embrittled > 0.0f)
+    {
+        tint.r = (unsigned char)Clamp(tint.r * 0.5f, 0, 255);
+        tint.g = (unsigned char)Clamp(tint.g * 0.5f, 0, 255);
+    }
+    if(cursed > 0.0f)
+    {
+        tint.r = (unsigned char)Clamp(tint.r * 0.5f, 0, 255);
+        tint.b = (unsigned char)Clamp(tint.b * 0.5f, 0, 255);
+    }
+
+    if(got_hit > 0.0f)
+    {
+        tint = {(unsigned char)255, (unsigned char)0, (unsigned char)0, (unsigned char)255};
+    }
+    if(got_hit > 0.0f)
+    {
+        got_hit -= 100 * dt;
+    }
+
     if(state == IDLE)
     {
         if(animation_tick > 0.0f)
@@ -29,7 +50,6 @@ void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
     if(type == GOB)
     {
         Vector2 texture_size = {(float)textures[1].width / 6, (float)textures[1].height};
-        float height = 6.0f;
         float width = height * (texture_size.x / texture_size.y);
 
         if(state == IDLE)
@@ -39,13 +59,13 @@ void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
                 if(animation_tick > 20.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[1], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[1], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
                 if(animation_tick <= 20.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[1], {texture_size.x, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[1], {texture_size.x, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
             }
@@ -54,35 +74,34 @@ void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
                 if(animation_tick > 20.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 2, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 2, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
                 if(animation_tick <= 20.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[1], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[1], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
             }
         }
         if(state == GET_FORWARD)
         {
-            DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 3, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+            DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 3, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
         }
         if(state == ATTACK)
         {
-            DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 4, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+            DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 4, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
         }
         if(state == DEAD)
         {
-            DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 5, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+            DrawBillboardPro(draw_camera, textures[1], {texture_size.x * 5, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
         }
     }
 
     if(type == MUSK)
     {
         Vector2 texture_size = {(float)textures[4].width / 7, (float)textures[4].height};
-        float height = 8.0f;
         float width = height * (texture_size.x / texture_size.y);
 
         if(state == IDLE)
@@ -92,13 +111,13 @@ void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
                 if(animation_tick > 20.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
                 if(animation_tick <= 20.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
             }
@@ -107,40 +126,40 @@ void Enemy::Draw(Texture2D textures[], Camera3D camera, Player player, float dt)
                 if(animation_tick > 60.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 2, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 2, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
                 else if(animation_tick > 40.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
                 else if(animation_tick > 20.0f)
                 {
     
-                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 3, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 3, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
                 else
                 {
     
-                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+                    DrawBillboardPro(draw_camera, textures[4], {0, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
     
                 }
             }
         }
         if(state == GET_FORWARD)
         {
-            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 4, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 4, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
         }
         if(state == ATTACK)
         {
-            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 5, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 5, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
         }
         if(state == DEAD)
         {
-            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 6, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, WHITE);
+            DrawBillboardPro(draw_camera, textures[4], {texture_size.x * 6, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, 0}, 0.0f, tint);
         }
     }
 
@@ -283,7 +302,7 @@ void Enemy::Action(float dt, Player &player, Proj proj_array[])
             {
                 Vector3 proj_position = position;
                 proj_position.y = 4.0f;
-                proj->Init(BULLET, proj_position, enemy_forward);
+                proj->Init(_MUSK, proj_position, enemy_forward);
             }
         }
         if(state == ATTACK and attack_cooldown <= 0.0f)
@@ -296,9 +315,13 @@ void Enemy::Action(float dt, Player &player, Proj proj_array[])
 
 void Enemy::Init(EnemyType type)
 {
+    this->got_hit = 0.0f;
+    this->embrittled = 0.0f;
+    this->cursed = 0.0f;
     if(type == GOB)
     {
         this->position = {20, 0, 0};
+        this->height = 6.0f;
         this->velocity = {0, 0, 0};
         this->speed = 5.0f;
         this->moving = false;
@@ -317,6 +340,7 @@ void Enemy::Init(EnemyType type)
     else if(type == MUSK)
     {
         this->position = {20, 0, 0};
+        this->height = 8.0f;
         this->velocity = {0, 0, 0};
         this->speed = 5.0f;
         this->moving = false;
@@ -336,6 +360,24 @@ void Enemy::Init(EnemyType type)
 
 void Enemy::Passive(float dt, Player player)
 {
+    if(embrittled > 0.0f)
+    {
+        embrittled -= 100 * dt;
+    }
+    if(embrittled < 0.0f)
+    {
+        embrittled = 0.0f;
+    }
+
+    if(cursed > 0.0f)
+    {
+        cursed -= 100 * dt;
+    }
+    if(cursed < 0.0f)
+    {
+        cursed = 0.0f;
+    }
+
     if(hp <= 0)
     {
         if(state != DEAD)

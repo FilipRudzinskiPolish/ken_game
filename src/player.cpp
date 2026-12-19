@@ -1,6 +1,9 @@
 #include "headers/player.h"
 #include "headers/enemy.h"
 #include "headers/melee_attack.h"
+#include "headers/proj.h"
+#include "headers/load_object.h"
+#include "headers/text_outline.h"
 
 void Player::Move(Camera3D &camera, float dt)
 {
@@ -70,7 +73,7 @@ void Player::Move(Camera3D &camera, float dt)
     }
 }
 
-void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float dt)
+void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float dt, Proj proj_array[])
 {
     if(melee_cooldown > 0.0f)
     {
@@ -114,6 +117,7 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
                 {
                     if(PlayerMeleeAttack(enemy_array[i], player_forward, player, 8.0f, 60.0f))
                     {
+                        enemy_array[i].got_hit = 20.0f;
                         enemy_array[i].hp -= 30;
                     }
                 }
@@ -123,31 +127,162 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
 
     if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))
     {
-        if(deck[equipped_card - 1] == ICE or deck[equipped_card - 1] == FIRE)
+        if(deck[equipped_card - 1] == ICE)
         {
             if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
             {
                 hand_uses[equipped_card - 1] -= 1;
                 hand_attack_cooldown[equipped_card - 1] = 20.0f;
-                if(hand_uses[equipped_card - 1] <= 0)
+                Proj* proj = LoadProj(proj_array);
+                if(proj)
                 {
-                    Card current_card = deck[equipped_card - 1];
-                    deck[equipped_card - 1] = deck[4];
-                    deck[4] = deck[5];
-                    deck[5] = deck[6];
-                    deck[6] = deck[7];
-                    deck[7] = current_card;
-                    hand_cooldown[equipped_card - 1] = 100.0f;
-
-                    if(deck[equipped_card - 1] == FIRE)
-                    {
-                        this->hand_uses[equipped_card - 1] = 3;
-                    }
-                    if(deck[equipped_card - 1] == ICE)
-                    {
-                        this->hand_uses[equipped_card - 1] = 3;
-                    }
+                    Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                    forward = Vector3Normalize(forward);
+                    proj->Init(_ICE, position, forward);
                 }
+            }
+        }
+        //################################
+        if(deck[equipped_card - 1] == FIRE)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                Proj* proj = LoadProj(proj_array);
+                if(proj)
+                {
+                    Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                    forward = Vector3Normalize(forward);
+                    proj->Init(_FIRE, position, forward);
+                }
+            }
+        }
+        //################################
+        if(deck[equipped_card - 1] == DART)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                Proj* proj = LoadProj(proj_array);
+                if(proj)
+                {
+                    Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                    forward = Vector3Normalize(forward);
+                    proj->Init(_DART, position, forward);
+                }
+            }
+        }
+        //################################
+        if(deck[equipped_card - 1] == CURSE)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                Proj* proj = LoadProj(proj_array);
+                if(proj)
+                {
+                    Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                    forward = Vector3Normalize(forward);
+                    proj->Init(_CURSE, position, forward);
+                }
+            }
+        }
+        //################################
+        if(deck[equipped_card - 1] == BANDIT)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+            }
+        }
+        //################################
+        if(deck[equipped_card - 1] == EWIZ)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                Proj* proj = LoadProj(proj_array);
+                if(proj)
+                {
+                    Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                    forward = Vector3Normalize(forward);
+                    proj->Init(_EWIZ, position, forward);
+                }
+            }
+        }
+        //################################
+        if(deck[equipped_card - 1] == LOG)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                Proj* proj = LoadProj(proj_array);
+                if(proj)
+                {
+                    Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                    forward = Vector3Normalize(forward);
+                    proj->Init(_LOG, position, forward);
+                }
+            }
+        }
+        //################################
+        if(deck[equipped_card - 1] == BERSERK)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_uses[equipped_card - 1] -= 1;
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+            }
+        }
+        //################################
+
+        if(hand_uses[equipped_card - 1] <= 0)
+        {
+            Card current_card = deck[equipped_card - 1];
+            deck[equipped_card - 1] = deck[4];
+            deck[4] = deck[5];
+            deck[5] = deck[6];
+            deck[6] = deck[7];
+            deck[7] = current_card;
+            hand_cooldown[equipped_card - 1] = 100.0f;
+
+            if(deck[equipped_card - 1] == ICE)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
+            }
+            if(deck[equipped_card - 1] == FIRE)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
+            }
+            if(deck[equipped_card - 1] == DART)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
+            }
+            if(deck[equipped_card - 1] == CURSE)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
+            }
+            if(deck[equipped_card - 1] == BANDIT)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
+            }
+            if(deck[equipped_card - 1] == EWIZ)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
+            }
+            if(deck[equipped_card - 1] == LOG)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
+            }
+            if(deck[equipped_card - 1] == BERSERK)
+            {
+                this->hand_uses[equipped_card - 1] = 3;
             }
         }
     }
@@ -194,6 +329,17 @@ void Player::ViewAction(Camera3D camera)
     DrawSphere(draw_pos, hitbox_radius, PURPLE);
 }
 
+void Player::DrawUI(Texture2D textures[])
+{
+    Vector2 texture_size = {(float)textures[5].width / 8, (float)textures[5].height};
+    for(int i = 0; i < 4; i++)
+    {
+        DrawOutlineText(TextFormat("%d", hand_uses[i]), 900 + (texture_size.x * 3 * i), 1000, 100, 10, PURPLE, BLACK);
+        
+        DrawTexturePro(textures[5], {texture_size.x * deck[i], 0, 77, 107}, {800 + (texture_size.x * 3 * i), 1200 - (float)(equipped_card - 1 == i) * 100, texture_size.x * 3, texture_size.y * 3}, {0, 0}, 0.0f, WHITE);
+    }
+}
+
 void Player::Draw(float dt, Texture2D textures[])
 {
     Vector2 texture_size = {(float)textures[2].width / 4, (float)textures[2].height};
@@ -225,9 +371,10 @@ void Player::Draw(float dt, Texture2D textures[])
     DrawText(TextFormat("%f %d %f %d", hand_attack_cooldown[equipped_card - 1], hand_uses[equipped_card - 1], hand_cooldown[equipped_card - 1], equipped_card), 1000, 150, 50, WHITE);
 }
 
-void Player::Init()
+void Player::Init(std::mt19937 rng)
 {
     this->position = {0, 5, 0};
+    this->height = 5.0f;
     this->velocity = {0, 0, 0};
     this->speed = 60.0f;
     this->min_speed = speed;
@@ -239,12 +386,19 @@ void Player::Init()
     this->melee_cooldown = 0.0f;
     this->dash_cooldown = 0.0f;
 
+    for(int i = 0; i< 4; i++)
+    {
+        this->text_texture[i] = LoadRenderTexture(200, 200);
+    }
+
     this->hp = 100;
-    Card basic_deck[8] = {ICE, ICE, ICE, ICE, FIRE, FIRE, FIRE, FIRE};
+    Card basic_deck[8] = {ICE, FIRE, DART, CURSE, BANDIT, EWIZ, LOG, BERSERK};
+    std::shuffle(basic_deck, basic_deck + 8, rng);
     for(int i = 0; i < 8; i++)
     {
         this->deck[i] = basic_deck[i];
     }
+
     for(int i = 0; i < 4; i++)
     {
         this->hand_cooldown[i] = 0.0f;
@@ -255,11 +409,35 @@ void Player::Init()
     }
     for(int i = 0; i < 4; i++)
     {
+        if(deck[i] == ICE)
+        {
+            this->hand_uses[i] = 3;
+        }
         if(deck[i] == FIRE)
         {
             this->hand_uses[i] = 3;
         }
-        if(deck[i] == ICE)
+        if(deck[i] == DART)
+        {
+            this->hand_uses[i] = 3;
+        }
+        if(deck[i] == CURSE)
+        {
+            this->hand_uses[i] = 3;
+        }
+        if(deck[i] == BANDIT)
+        {
+            this->hand_uses[i] = 3;
+        }
+        if(deck[i] == EWIZ)
+        {
+            this->hand_uses[i] = 3;
+        }
+        if(deck[i] == LOG)
+        {
+            this->hand_uses[i] = 3;
+        }
+        if(deck[i] == BERSERK)
         {
             this->hand_uses[i] = 3;
         }

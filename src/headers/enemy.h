@@ -32,6 +32,7 @@ enum EnemyState
 struct Enemy
 {
     Vector3 position;
+    float height;
     Vector3 velocity;
     float speed;
     bool moving;
@@ -47,6 +48,9 @@ struct Enemy
     float min_distance;
 
     float animation_tick;
+    float got_hit;
+    float embrittled;
+    float cursed;
 
     bool active;
 
