@@ -3,12 +3,14 @@
 #include "headers/enemy.h"
 #include "headers/load_object.h"
 #include "headers/proj.h"
+#include "headers/lightning.h"
 
 GameState game_state = MENU;
 Player player;
 
 Enemy enemy_array[256];
 Proj proj_array[256];
+Lightning lightning_array[10];
 
 std::random_device rd;
 std::mt19937 rng(rd());
@@ -34,6 +36,10 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
             {
                 proj_array[i].active = false;
             }
+            for(int i = 0; i < 10; i++)
+            {
+                lightning_array[i].active = false;
+            }
 
             Enemy* enemy = LoadEnemy(enemy_array);
             if(enemy)
@@ -54,7 +60,7 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
     else if(game_state == INGAME)
     {
         player.Move(camera, dt);
-        player.Action(enemy_array, camera, player, dt, proj_array);
+        player.Action(enemy_array, camera, player, dt, proj_array, lightning_array);
 
         BeginMode3D(camera);
 
@@ -115,6 +121,15 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
             }
         }
         EndShaderMode();
+
+        for(int i = 0; i < 10; i++)
+        {
+            if(lightning_array[i].active)
+            {
+                lightning_array[i].Passive(dt);
+                lightning_array[i].Draw();
+            }
+        }
 
         player.ViewAction(camera);
 

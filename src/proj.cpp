@@ -143,7 +143,7 @@ void Proj::Collision(Enemy enemy_array[], Player &player)
                                         Vector3 direction = Vector3Subtract(enemy_array[i].position, position);
                                         direction.y = 0.0f;
                                         float distance = Vector3Length(direction);
-                                        if(distance <= 80.0f + enemy_array[i].hitbox_radius)
+                                        if(distance <= 12.0f + enemy_array[i].hitbox_radius)
                                         {
                                             enemy_array[i].got_hit = 20.0f;
                                             enemy_array[i].hp -= dmg;
@@ -255,26 +255,13 @@ void Proj::Init(ProjType type, Vector3 position, Vector3 velocity)
         this->dmg = 10;
         this->pierce = 1;
     }
-    if(type == _EWIZ)
-    {
-        this->position = position;
-        this->velocity = velocity;
-        this->speed = 50.0f;
-
-        this->hitbox_radius = 1.0f;
-        this->friendly = true;
-        this->type = type;
-
-        this->dmg = 10;
-        this->pierce = 1;
-    }
     if(type == _LOG)
     {
         this->position = position;
         this->velocity = velocity;
         this->speed = 50.0f;
 
-        this->hitbox_radius = 2.0f;
+        this->hitbox_radius = 3.0f;
         this->friendly = true;
         this->type = type;
 

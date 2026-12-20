@@ -4,6 +4,17 @@
 #include "headers/proj.h"
 #include "headers/load_object.h"
 #include "headers/text_outline.h"
+#include "headers/ray_collision.h"
+#include "headers/lightning.h"
+
+#define ICE_USES 3
+#define FIRE_USES 3
+#define DART_USES 3
+#define CURSE_USES 3
+#define BANDIT_USES 3
+#define EWIZ_USES 3
+#define LOG_USES 3
+#define BERSERK_USES 3
 
 void Player::Move(Camera3D &camera, float dt)
 {
@@ -19,33 +30,51 @@ void Player::Move(Camera3D &camera, float dt)
     }
 
     Vector2 direction = {0, 0};
+    float velocity_speed_thing;
+    if(bandit_dash_length <= 0.0f)
+    {
+        if(IsKeyDown(KEY_A))
+        {
+            direction.x += sin(mouse_pos.x);
+            direction.y -= cos(mouse_pos.x);
+        }
+        if(IsKeyDown(KEY_D))
+        {
+            direction.x -= sin(mouse_pos.x);
+            direction.y += cos(mouse_pos.x);
+        }
+        if(IsKeyDown(KEY_W))
+        {
+            direction.x += cos(mouse_pos.x);
+            direction.y += sin(mouse_pos.x);
+        }
+        if(IsKeyDown(KEY_S))
+        {
+            direction.x -= cos(mouse_pos.x);
+            direction.y -= sin(mouse_pos.x);
+        }
 
-    if(IsKeyDown(KEY_A))
-    {
-        direction.x += sin(mouse_pos.x);
-        direction.y -= cos(mouse_pos.x);
+        velocity_speed_thing = 20;
     }
-    if(IsKeyDown(KEY_D))
+    else if (bandit_dash_length > 0.0f)
     {
-        direction.x -= sin(mouse_pos.x);
-        direction.y += cos(mouse_pos.x);
-    }
-    if(IsKeyDown(KEY_W))
-    {
-        direction.x += cos(mouse_pos.x);
-        direction.y += sin(mouse_pos.x);
-    }
-    if(IsKeyDown(KEY_S))
-    {
-        direction.x -= cos(mouse_pos.x);
-        direction.y -= sin(mouse_pos.x);
+        Vector3 forward = Vector3Subtract(camera.target, camera.position);
+        forward.y = 0.0f;
+        forward = Vector3Normalize(forward);
+
+        bandit_dash_direct = Vector3Normalize(Vector3Lerp(bandit_dash_direct, forward, 0.05f));
+
+        direction.x = bandit_dash_direct.x;
+        direction.y = bandit_dash_direct.z;
+
+        velocity_speed_thing = 50;
     }
 
     float magn = sqrt(pow(direction.x, 2) + pow(direction.y, 2));
     if(magn != 0)
     {
-        velocity.x += (direction.x / magn) * dt * 20;
-        velocity.z += (direction.y / magn) * dt * 20;
+        velocity.x += (direction.x / magn) * dt * velocity_speed_thing;
+        velocity.z += (direction.y / magn) * dt * velocity_speed_thing;
     }
 
     const float friction = 0.6f;
@@ -73,7 +102,7 @@ void Player::Move(Camera3D &camera, float dt)
     }
 }
 
-void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float dt, Proj proj_array[])
+void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float dt, Proj proj_array[], Lightning lightning_array[])
 {
     if(melee_cooldown > 0.0f)
     {
@@ -86,6 +115,10 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
     if(dash_cooldown > 0.0f)
     {
         dash_cooldown -= 100 * dt;
+    }
+    if(bandit_dash_length > 0.0f)
+    {
+        bandit_dash_length -= 100 * dt;
     }
     for(int i = 0; i < 4; i++)
     {
@@ -106,7 +139,7 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
     player_forward.y = 0.0f;
     player_forward = Vector3Normalize(player_forward);
 
-    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+    if(IsKeyPressed(KEY_F))
     {
         if(melee_cooldown <= 0.0f)
         {
@@ -126,6 +159,29 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
     }
 
     if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT))
+    {
+        if(deck[equipped_card - 1] == BANDIT)
+        {
+            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            {
+                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                for(int i = 0; i < 256; i++)
+                {
+                    if(enemy_array[i].active)
+                    {
+                        if(PlayerMeleeAttack(enemy_array[i], player_forward, player, 8.0f, 60.0f))
+                        {
+                            enemy_array[i].got_hit = 20.0f;
+                            enemy_array[i].hp -= 30;
+                            bandit_dash_length = 0.0f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if(IsMouseButtonDown(MOUSE_BUTTON_LEFT))
     {
         if(deck[equipped_card - 1] == ICE)
         {
@@ -193,10 +249,14 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
         //################################
         if(deck[equipped_card - 1] == BANDIT)
         {
-            if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
+            if(bandit_dash_length <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
             {
                 hand_uses[equipped_card - 1] -= 1;
-                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                bandit_dash_length = 100.0f;
+                Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                forward.y = 0.0f;
+                forward = Vector3Normalize(forward);
+                bandit_dash_direct = forward;
             }
         }
         //################################
@@ -206,12 +266,43 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
             {
                 hand_uses[equipped_card - 1] -= 1;
                 hand_attack_cooldown[equipped_card - 1] = 20.0f;
-                Proj* proj = LoadProj(proj_array);
-                if(proj)
+                
+                Vector3 forward = Vector3Subtract(camera.target, camera.position);
+                forward = Vector3Normalize(forward);
+
+                const float arc_angle = 30.0f;
+                for(int i = 0; i < 5; i++)
                 {
-                    Vector3 forward = Vector3Subtract(camera.target, camera.position);
-                    forward = Vector3Normalize(forward);
-                    proj->Init(_EWIZ, position, forward);
+                    float angle = ((arc_angle * 2) / 4.0f) * i - arc_angle;
+                    Vector3 direction = Vector3RotateByAxisAngle(forward, {0.0f, 1.0f, 0.0f}, angle * DEG2RAD);
+
+                    Ray ray = {position, direction};
+
+                    int pierce = 3;
+                    for(int i = 0; i< 256; i++)
+                    {
+                        if(enemy_array[i].active)
+                        {
+                            RayCollision collision = GetRayCollisionCylinder(ray, enemy_array[i].position, enemy_array[i].hitbox_radius, enemy_array[i].height);
+
+                            if(collision.hit)
+                            {
+                                enemy_array[i].hp -= 10;
+                                enemy_array[i].got_hit = 20;
+                                pierce -= 1;
+                                if(pierce <= 0)
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    Vector3 draw_pos = {position.x + direction.x, position.y + direction.y - 0.5f, position.z + direction.z};
+                    Lightning* lightning = LoadLightning(lightning_array);
+                    if(lightning->active)
+                    {
+                        lightning->Init(draw_pos, Vector3Add(draw_pos, Vector3Scale(direction, 100.f)));
+                    }
                 }
             }
         }
@@ -237,7 +328,18 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
             if(hand_attack_cooldown[equipped_card - 1] <= 0.0f and hand_cooldown[equipped_card - 1] <= 0.0f)
             {
                 hand_uses[equipped_card - 1] -= 1;
-                hand_attack_cooldown[equipped_card - 1] = 20.0f;
+                hand_attack_cooldown[equipped_card - 1] = 10.0f;
+                for(int i = 0; i < 256; i++)
+                {
+                    if(enemy_array[i].active)
+                    {
+                        if(PlayerMeleeAttack(enemy_array[i], player_forward, player, 8.0f, 60.0f))
+                        {
+                            enemy_array[i].got_hit = 20.0f;
+                            enemy_array[i].hp -= 20;
+                        }
+                    }
+                }
             }
         }
         //################################
@@ -254,42 +356,42 @@ void Player::Action(Enemy enemy_array[], Camera3D camera, Player player, float d
 
             if(deck[equipped_card - 1] == ICE)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = ICE_USES;
             }
             if(deck[equipped_card - 1] == FIRE)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = FIRE_USES;
             }
             if(deck[equipped_card - 1] == DART)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = DART_USES;
             }
             if(deck[equipped_card - 1] == CURSE)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = CURSE_USES;
             }
             if(deck[equipped_card - 1] == BANDIT)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = BANDIT_USES;
             }
             if(deck[equipped_card - 1] == EWIZ)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = EWIZ_USES;
             }
             if(deck[equipped_card - 1] == LOG)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = LOG_USES;
             }
             if(deck[equipped_card - 1] == BERSERK)
             {
-                this->hand_uses[equipped_card - 1] = 3;
+                hand_uses[equipped_card - 1] = BERSERK_USES;
             }
         }
     }
 
     if(IsKeyPressed(KEY_LEFT_SHIFT))
     {
-        if(dash_cooldown <= 100.0f)
+        if(dash_cooldown <= 100.0f and bandit_dash_length <= 0.0f)
         {
             dash_cooldown += 100.0f;
             speed = 300.0f;
@@ -386,6 +488,8 @@ void Player::Init(std::mt19937 rng)
     this->melee_cooldown = 0.0f;
     this->dash_cooldown = 0.0f;
 
+    this->bandit_dash_length = 0.0f;
+
     for(int i = 0; i< 4; i++)
     {
         this->text_texture[i] = LoadRenderTexture(200, 200);
@@ -411,35 +515,35 @@ void Player::Init(std::mt19937 rng)
     {
         if(deck[i] == ICE)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = ICE_USES;
         }
         if(deck[i] == FIRE)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = FIRE_USES;
         }
         if(deck[i] == DART)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = DART_USES;
         }
         if(deck[i] == CURSE)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = CURSE_USES;
         }
         if(deck[i] == BANDIT)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = BANDIT_USES;
         }
         if(deck[i] == EWIZ)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = EWIZ_USES;
         }
         if(deck[i] == LOG)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = LOG_USES;
         }
         if(deck[i] == BERSERK)
         {
-            this->hand_uses[i] = 3;
+            this->hand_uses[i] = BERSERK_USES;
         }
     }
     this->equipped_card = 1;

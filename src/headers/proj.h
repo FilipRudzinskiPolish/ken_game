@@ -11,7 +11,6 @@ enum ProjType
     _FIRE,
     _DART,
     _CURSE,
-    _EWIZ,
     _LOG
 };
 

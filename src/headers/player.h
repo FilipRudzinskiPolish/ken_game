@@ -22,6 +22,7 @@ enum Card
 
 struct Enemy;
 struct Proj;
+struct Lightning;
 
 struct Player
 {
@@ -38,6 +39,9 @@ struct Player
     float melee_cooldown;
     float dash_cooldown;
 
+    float bandit_dash_length;
+    Vector3 bandit_dash_direct;
+
     int hp;
     Card deck[8];
     float hand_cooldown[4];
@@ -49,7 +53,7 @@ struct Player
 
     void Move(Camera3D &camera, float dt);
 
-    void Action(Enemy enemy_array[], Camera3D camera, Player player, float dt, Proj proj_array[]);
+    void Action(Enemy enemy_array[], Camera3D camera, Player player, float dt, Proj proj_array[], Lightning lightning_array[]);
     void ViewAction(Camera3D camera);
     void DrawUI(Texture2D textures[]);
 
