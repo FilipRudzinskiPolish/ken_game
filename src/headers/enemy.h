@@ -26,7 +26,18 @@ enum EnemyState
     IDLE,
     GET_FORWARD,
     ATTACK,
-    DEAD
+    DEAD,
+    START_SLAM,
+    SLAM,
+    START_JUMP,
+    JUMP,
+    JUMP_GROUND
+};
+
+enum AttackType
+{
+    ATK_SLAM,
+    ATK_JUMP
 };
 
 struct Enemy
@@ -44,6 +55,9 @@ struct Enemy
     int hp;
     EnemyState state;
     float attack_cooldown;
+    float second_attack_cooldown = 0.0f;
+    AttackType attack_type;
+    
     float max_distance;
     float min_distance;
 
@@ -51,6 +65,8 @@ struct Enemy
     float got_hit;
     float embrittled;
     float cursed;
+
+    float highest = 0.0f;
 
     bool active;
 

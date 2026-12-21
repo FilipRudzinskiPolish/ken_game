@@ -11,7 +11,8 @@ enum ProjType
     _FIRE,
     _DART,
     _CURSE,
-    _LOG
+    _LOG,
+    _MEGA
 };
 
 struct Enemy;

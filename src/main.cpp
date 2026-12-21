@@ -2,7 +2,7 @@
 #include <iostream>
 #include "headers/game.h"
 
-#define TEXTURE_AMOUNT 7
+#define TEXTURE_AMOUNT 8
 
 Vector2 GameMousePos(Vector2 resolution)
 {
@@ -33,7 +33,8 @@ int main() {
                              LoadTexture("graphics/arena.png"),
                              LoadTexture("graphics/musk.png"),
                              LoadTexture("graphics/cards.png"),
-                             LoadTexture("graphics/proj.png")};
+                             LoadTexture("graphics/proj.png"),
+                             LoadTexture("graphics/mega.png")};
     SetTextureWrap(textures[0], TEXTURE_WRAP_REPEAT);
     SetTextureFilter(textures[0], TEXTURE_FILTER_POINT);
 

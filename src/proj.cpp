@@ -57,6 +57,12 @@ void Proj::Draw(Camera3D camera, Texture2D textures[], float dt)
             DrawBillboardPro(draw_camera, textures[6], {texture_size.x * 5, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, height / 2}, 0.0f, WHITE);
         }
     }
+    else if(type == _MEGA)
+    {
+        float height = 5.0f;
+        float width = height * (texture_size.x / texture_size.y);
+        DrawBillboardPro(draw_camera, textures[6], {texture_size.x * 7, 0, texture_size.x, texture_size.y}, position, {0.0f, 1.0f, 0.0f}, {width, height}, {width / 2, height / 2}, 0.0f, WHITE);
+    }
 }
 
 void Proj::Move(float dt)
@@ -271,5 +277,17 @@ void Proj::Init(ProjType type, Vector3 position, Vector3 velocity)
         {
             hit_enemies[i] = false;
         }
+    }
+    if(type == _MEGA)
+    {
+        this->position = position;
+        this->velocity = velocity;
+        this->speed = 40.0f;
+
+        this->hitbox_radius = 3.0f;
+        this->friendly = false;
+        this->type = type;
+
+        this->dmg = 10;
     }
 }

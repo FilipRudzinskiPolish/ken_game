@@ -44,14 +44,15 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
             Enemy* enemy = LoadEnemy(enemy_array);
             if(enemy)
             {
-                enemy->Init(GOB);
+                enemy->Init(MEGA);
             }
-
+            /*
             enemy = LoadEnemy(enemy_array);
             if(enemy)
             {
-                enemy->Init(MUSK);
+                enemy->Init(MEGA);
             }
+            */
 
             game_state = INGAME;
         }
