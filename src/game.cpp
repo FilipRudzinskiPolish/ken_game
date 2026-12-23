@@ -14,6 +14,9 @@ Lightning lightning_array[10];
 
 std::random_device rd;
 std::mt19937 rng(rd());
+std::uniform_int_distribution<int> dist(1, 4);
+
+int wave;
 
 void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model sky_model, Model wall_model, int wall_shader_info[], Shader wall_shader, Shader billboard_shader, Vector2 resolution)
 {
@@ -41,25 +44,37 @@ void GameLoop(Camera3D &camera, Texture2D textures[], Model floor_model, Model s
                 lightning_array[i].active = false;
             }
 
-            Enemy* enemy = LoadEnemy(enemy_array);
-            if(enemy)
-            {
-                enemy->Init(MEGA);
-            }
-            /*
-            enemy = LoadEnemy(enemy_array);
-            if(enemy)
-            {
-                enemy->Init(MEGA);
-            }
-            */
-
             game_state = INGAME;
+            wave = 0;
         }
     }
 
     else if(game_state == INGAME)
     {
+        bool empty = true;
+        for(int i = 0; i <256; i++)
+        {
+            if(enemy_array[i].active)
+            {
+                empty = false;
+                break;
+            }
+        }
+        if(empty)
+        {
+            wave += 1;
+            for(int i = 0; i < wave * 2 + 2;i++)
+            {
+                Enemy* enemy;
+                enemy = LoadEnemy(enemy_array);
+                if(enemy)
+                {
+
+                    enemy->Init((EnemyType)dist(rng));
+                }
+            }
+        }
+
         player.Move(camera, dt);
         player.Action(enemy_array, camera, player, dt, proj_array, lightning_array);
 

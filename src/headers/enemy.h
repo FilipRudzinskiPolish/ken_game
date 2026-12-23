@@ -15,10 +15,7 @@ enum EnemyType
     MUSK,
     HOG,
     MEGA,
-    MORTAR,
-    EVO_MUSK,
-    EVO_MEGA,
-    EVO_MORTAR
+    EVO_MEGA
 };
 
 enum EnemyState
@@ -31,7 +28,9 @@ enum EnemyState
     SLAM,
     START_JUMP,
     JUMP,
-    JUMP_GROUND
+    JUMP_GROUND,
+    START_CHARGE,
+    CHARGE
 };
 
 enum AttackType

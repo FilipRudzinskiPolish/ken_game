@@ -12,7 +12,9 @@ enum ProjType
     _DART,
     _CURSE,
     _LOG,
-    _MEGA
+    _MEGA,
+    _MEGA_SLOW,
+    _MEGA_FAST
 };
 
 struct Enemy;
